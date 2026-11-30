@@ -2413,6 +2413,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "curvine-lance"
+version = "0.6.1-alpha"
+dependencies = [
+ "curvine-client",
+ "curvine-config",
+ "curvine-error",
+ "curvine-fs-api",
+ "curvine-net",
+ "curvine-runtime",
+ "futures",
+ "pyo3",
+ "tokio",
+]
+
+[[package]]
 name = "curvine-lancedb"
 version = "0.6.1-alpha"
 dependencies = [

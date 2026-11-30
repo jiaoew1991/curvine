@@ -1,0 +1,21 @@
+[build-system]
+requires = ["maturin>=1,<2"]
+build-backend = "maturin"
+
+[tool.maturin]
+python-source = "python"
+module-name = "curvine_lance._native"
+# A mount's uncached files are read from its UFS, as FUSE reads them.
+features = ["extension-module", "opendal-s3", "opendal-oss"]
+
+[project]
+name = "curvine-lance"
+# Inherited from the Cargo workspace ([workspace.package].version).
+dynamic = ["version"]
+# The buffer protocol joined the limited API in 3.11.
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: Implementation :: CPython",
+]

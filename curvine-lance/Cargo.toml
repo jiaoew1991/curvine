@@ -1,0 +1,33 @@
+[package]
+name = "curvine-lance"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Lance reads from Curvine without FUSE: positional reads into caller buffers."
+readme = "README.md"
+
+[lib]
+name = "curvine_lance"
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+curvine-client = { workspace = true, features = ["unified"] }
+curvine-config = { workspace = true }
+curvine-error = { workspace = true }
+curvine-fs-api = { workspace = true }
+curvine-net = { workspace = true }
+curvine-runtime = { workspace = true }
+futures = { workspace = true }
+pyo3 = { version = "0.25.1", features = ["abi3-py311"], optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true }
+
+[features]
+default = []
+python-sdk = ["dep:pyo3"]
+extension-module = ["python-sdk", "pyo3/extension-module"]
+opendal-s3 = ["curvine-client/opendal-s3"]
+opendal-oss = ["curvine-client/opendal-oss"]
