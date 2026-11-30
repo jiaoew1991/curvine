@@ -15,7 +15,7 @@
 //! Positional-read throughput of a list of byte ranges, with a fixed number in flight, through the
 //! in-process Curvine client or by `pread` from a local directory.
 //!
-//!     range_bench curvine <root> <ranges.tsv> <in flight> <curvine.master_addrs>
+//!     range_bench curvine <root> <ranges.tsv> <in flight> <curvine.master_addrs | client conf .toml>
 //!     range_bench local   <root> <ranges.tsv> <in flight>
 //!
 //! Each line of the ranges file is `<path below root>\t<offset>\t<length>`. Prints one JSON line.
@@ -26,7 +26,7 @@ use std::os::unix::fs::FileExt;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use curvine_lance::{cluster_conf, Client, CURVINE_MASTER_ADDRS_KEY};
+use curvine_lance::{cluster_conf, Client, CURVINE_CONF_FILE_KEY, CURVINE_MASTER_ADDRS_KEY};
 use curvine_runtime::runtime::RpcRuntime;
 use futures::{stream, StreamExt};
 
@@ -92,7 +92,12 @@ fn main() {
     let begin = Instant::now();
     let mut seconds = match backend {
         "curvine" => {
-            let options = HashMap::from([(CURVINE_MASTER_ADDRS_KEY.to_owned(), args[5].clone())]);
+            let key = if args[5].ends_with(".toml") {
+                CURVINE_CONF_FILE_KEY
+            } else {
+                CURVINE_MASTER_ADDRS_KEY
+            };
+            let options = HashMap::from([(key.to_owned(), args[5].clone())]);
             let client = Client::new(cluster_conf(&options).unwrap()).unwrap();
             let rt = client.runtime();
             rt.block_on(time_reads(&ranges, in_flight, |range| {
